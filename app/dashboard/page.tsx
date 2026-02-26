@@ -25,7 +25,7 @@ export default function Dashboard() {
       {boards.length === 0 ? (
         <div className="bg-yellow-900/30 border border-yellow-700 p-6 rounded-lg">
           <p className="text-yellow-200">
-            <strong>No boards found!</strong> Your connection is successful, but we couldn't find any Agile boards in your account.
+            <strong>No boards found!</strong> Your connection is successful, but we couldn't find any Agile boards in your account
           </p>
           <a 
             href="https://provus.atlassian.net" 
