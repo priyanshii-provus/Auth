@@ -1,19 +1,23 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const accessToken = request.cookies.get("jira_access_token")?.value || process.env.ACCESS_TOKEN;
+
+  if (!accessToken) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const response = await fetch(
     "https://api.atlassian.com/oauth/token/accessible-resources",
     {
       headers: {
-        Authorization: `Bearer ${global.ACCESS_TOKEN}`,
+        Authorization: `Bearer ${accessToken}`,
         Accept: "application/json",
       },
     }
   );
 
   const data = await response.json();
-
-  global.cloudId = data[0].id;
 
   return NextResponse.json(data);
 }

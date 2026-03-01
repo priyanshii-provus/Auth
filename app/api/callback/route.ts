@@ -43,22 +43,28 @@ export async function GET(request: NextRequest) {
     const resources = await resourceResponse.json();
     const cloudId = resources[0]?.id;
 
-    // 4. LOG ALL RESULTS TO YOUR TERMINAL
-    console.log("\n--- COPY THESE TO YOUR .env.local ---");
-    console.log(`ACCESS_TOKEN=${accessToken}`);
-    console.log(`REFRESH_TOKEN=${refreshToken}`); // <--- NEW: Print this out
-    console.log(`CLOUD_ID=${cloudId}`);
-    console.log("------------------------------------\n");
+    // 4. Set cookies and redirect to the dashboard
+    const response = NextResponse.redirect(new URL("/dashboard", request.url));
 
-    return NextResponse.json({
-      message: "Authorization Successful!",
-      instructions: "Check your terminal. Copy ACCESS_TOKEN, REFRESH_TOKEN, and CLOUD_ID to your .env.local file.",
-      data: {
-        accessToken: "Check terminal",
-        refreshToken: "Check terminal",
-        cloudId: cloudId,
-      },
+    response.cookies.set("jira_access_token", accessToken, {
+      path: "/",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production"
     });
+
+    response.cookies.set("jira_refresh_token", refreshToken, {
+      path: "/",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production"
+    });
+
+    response.cookies.set("jira_cloud_id", cloudId, {
+      path: "/",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production"
+    });
+
+    return response;
 
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
